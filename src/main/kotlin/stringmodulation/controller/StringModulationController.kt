@@ -11,6 +11,12 @@ import stringmodulation.dto.LogAnalysisRequest
 import stringmodulation.dto.LogAnalysisResponse
 import stringmodulation.service.LogMineService
 
+private const val MAX_BATCH_SIZE = 10_000
+private const val MAX_DISTANCE = "0.5"
+private const val MAX_DEPTH = "3"
+private const val SUPPORT_THRESHOLD = "2"
+private const val MERGE_THRESHOLD = "0.7"
+
 @RestController
 @RequestMapping("/processing")
 class StringModulationController(private val logMineService: LogMineService) {
@@ -18,10 +24,10 @@ class StringModulationController(private val logMineService: LogMineService) {
     @PostMapping
     fun process(
         @RequestBody request: LogAnalysisRequest,
-        @RequestParam(defaultValue = "0.5") maxDistance: Double,
-        @RequestParam(defaultValue = "2") supportThreshold: Int,
-        @RequestParam(defaultValue = "0.7") mergeThreshold: Double,
-        @RequestParam(defaultValue = "3") maxDepth: Int
+        @RequestParam(defaultValue = MAX_DISTANCE) maxDistance: Double,
+        @RequestParam(defaultValue = SUPPORT_THRESHOLD) supportThreshold: Int,
+        @RequestParam(defaultValue = MERGE_THRESHOLD) mergeThreshold: Double,
+        @RequestParam(defaultValue = MAX_DEPTH) maxDepth: Int
     ): LogAnalysisResponse {
         validateBatchSize(request.logs.size)
         validateParameters(maxDistance, supportThreshold, mergeThreshold, maxDepth)
@@ -32,10 +38,10 @@ class StringModulationController(private val logMineService: LogMineService) {
     @PostMapping("/single-text")
     fun processSingleText(
         @RequestBody logsText: String,
-        @RequestParam(defaultValue = "0.5") maxDistance: Double,
-        @RequestParam(defaultValue = "2") supportThreshold: Int,
-        @RequestParam(defaultValue = "0.7") mergeThreshold: Double,
-        @RequestParam(defaultValue = "3") maxDepth: Int
+        @RequestParam(defaultValue = MAX_DISTANCE) maxDistance: Double,
+        @RequestParam(defaultValue = SUPPORT_THRESHOLD) supportThreshold: Int,
+        @RequestParam(defaultValue = MERGE_THRESHOLD) mergeThreshold: Double,
+        @RequestParam(defaultValue = MAX_DEPTH) maxDepth: Int
     ): LogAnalysisResponse {
         val logLines = logsText.lines().filter { it.isNotBlank() }
 
@@ -96,9 +102,5 @@ class StringModulationController(private val logMineService: LogMineService) {
                 "$paramName must be at least $min. Received: $value"
             )
         }
-    }
-
-    companion object {
-        private const val MAX_BATCH_SIZE = 10_000
     }
 }
